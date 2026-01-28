@@ -1,0 +1,281 @@
+# EVM MessageBoard DApp – Complete System Specification
+
+## 1. Application Overview
+
+### 1.1 App Name
+
+**BlockBoard**
+
+### 1.2 Purpose
+
+BlockBoard is a minimal, production‑style Ethereum Virtual Machine (EVM) decentralized application (DApp) that allows users to post short text messages on‑chain. The application demonstrates:
+
+* Smart contract deployment and interaction
+* Global blockchain state updates
+* Wallet‑based authentication
+* Gas‑based execution
+* Read/write interaction between frontend and blockchain
+
+The system is intentionally simple to focus on understanding how EVM‑based systems work end‑to‑end.
+
+---
+
+## 2. System Architecture (High Level)
+
+```
+User Browser
+  └── Frontend (React + ethers.js)
+        └── Wallet (MetaMask)
+              └── Ethereum Network (Testnet)
+                    └── Smart Contract (Solidity)
+```
+
+There is **no traditional backend server**. Blockchain acts as the state backend.
+
+---
+
+## 3. Functional Requirements
+
+### 3.1 User Capabilities
+
+* Connect wallet
+* View latest posted message
+* View total number of messages
+* Submit a new message
+* Observe transaction confirmation
+
+### 3.2 System Constraints
+
+* Messages must be ≤ 140 characters
+* Transactions require gas
+* Only externally owned accounts (EOA) can submit messages
+
+---
+
+## 4. Smart Contract Specification (EVM Backend)
+
+### 4.1 Language & Tools
+
+* Language: Solidity (>=0.8.x)
+* Framework: Hardhat or Foundry
+* Network: Sepolia (testnet)
+
+### 4.2 Contract Responsibilities
+
+* Store the latest message
+* Track message count
+* Emit events on message submission
+
+### 4.3 Contract State Variables
+
+* `string public lastMessage`
+* `uint256 public messageCount`
+
+### 4.4 Contract Functions
+
+#### postMessage(string message)
+
+* Validates message length
+* Updates `lastMessage`
+* Increments `messageCount`
+* Emits `MessagePosted`
+
+### 4.5 Events
+
+* `event MessagePosted(address sender, string message, uint256 count)`
+
+### 4.6 Expected Behavior
+
+* All nodes execute contract logic deterministically
+* State updates occur only after block inclusion
+
+---
+
+## 5. Frontend Specification
+
+### 5.1 Technology Stack
+
+* React (Vite or Next.js)
+* ethers.js
+* MetaMask wallet
+* CSS (plain or Tailwind)
+
+---
+
+## 6. UI / UX Specification
+
+### 6.1 Layout Structure
+
+```
+------------------------------------------------
+| BlockBoard                                   |
+------------------------------------------------
+| [Connect Wallet]                             |
+------------------------------------------------
+| Latest Message: "Hello World"               |
+| Message Count: 12                            |
+------------------------------------------------
+| [ Text Input Field ]                         |
+| [ Post Message Button ]                      |
+------------------------------------------------
+| Transaction Status                           |
+------------------------------------------------
+```
+
+### 6.2 UI Components
+
+#### Header
+
+* App title centered
+* Font size: Large (24–32px)
+* Color: Dark gray / black
+
+#### Wallet Button
+
+* Position: Top right
+* Color: Blue
+* Text: "Connect Wallet"
+
+#### Message Display
+
+* Background: Light gray
+* Padding: Medium
+* Rounded corners
+
+#### Input Field
+
+* Width: 100%
+* Max length enforced client‑side
+
+#### Submit Button
+
+* Color: Green
+* Disabled while transaction pending
+
+---
+
+## 7. Frontend Logic Flow
+
+### 7.1 Wallet Connection
+
+1. User clicks "Connect Wallet"
+2. MetaMask prompts connection
+3. Store user address
+
+### 7.2 Reading Blockchain State
+
+* Read `lastMessage`
+* Read `messageCount`
+* Display values
+
+### 7.3 Writing Blockchain State
+
+1. User enters message
+2. Clicks submit
+3. Transaction sent to smart contract
+4. UI shows pending status
+5. UI updates after confirmation
+
+---
+
+## 8. Blockchain Interaction Details
+
+### 8.1 Provider Setup
+
+* Use `ethers.providers.Web3Provider`
+
+### 8.2 Contract Interaction
+
+* Load contract ABI
+* Instantiate contract with signer
+
+### 8.3 Gas Behavior
+
+* Wallet estimates gas
+* User confirms transaction
+
+---
+
+## 9. Data Flow Summary
+
+```
+User Input → Wallet → Transaction → EVM Execution → State Update → UI Refresh
+```
+
+---
+
+## 10. Security & Validation
+
+### 10.1 Smart Contract
+
+* Input length validation
+* No external calls
+
+### 10.2 Frontend
+
+* Disable submission if wallet not connected
+* Client‑side length validation
+
+---
+
+## 11. Testing Requirements
+
+### 11.1 Smart Contract Tests
+
+* Deploy contract
+* Post message
+* Verify state updates
+
+### 11.2 Frontend Tests
+
+* Wallet connection works
+* Message submission flow
+* UI updates after confirmation
+
+### 11.3 Manual Testing Checklist
+
+* Fresh wallet
+* Multiple message submissions
+* Reload page state persistence
+
+---
+
+## 12. Expected Outcome
+
+If implemented correctly:
+
+* Messages persist across reloads
+* All users see same data
+* Gas is consumed
+* State updates are deterministic
+
+---
+
+## 13. Non‑Goals
+
+* No user authentication beyond wallet
+* No off‑chain storage
+* No indexing services
+
+---
+
+## 14. Success Criteria
+
+The app is considered successful if:
+
+* Any user can post a message
+* All nodes agree on state
+* UI reflects on‑chain data accurately
+
+---
+
+## 15. Future Extensions (Optional)
+
+* Event indexing
+* Message history
+* IPFS integration
+* Role‑based posting
+
+---
+
+**End of Specification**
